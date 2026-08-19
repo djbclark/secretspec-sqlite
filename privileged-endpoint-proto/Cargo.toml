@@ -1,0 +1,24 @@
+[package]
+name = "sudo-secretspec-endpoint"
+version = "0.0.0-proto.1"
+edition = "2024"
+publish = false
+
+# Deliberately its own workspace root. This crate sits inside the upstream
+# checkout for convenience, but it is NOT a member of the upstream workspace
+# and no upstream file is edited to build it: `git status` in this worktree
+# shows one untracked directory and `git diff` is empty. That is the whole
+# point of the prototype -- see README.md.
+[workspace]
+
+[dependencies]
+# The only upstream surface this crate touches, by path, through public API.
+secretspec-ipc = { path = "../secretspec-ipc" }
+async-trait = "0.1"
+tokio = { version = "1", features = [
+  "rt-multi-thread",
+  "macros",
+  "process",
+  "io-std",
+  "io-util",
+] }
