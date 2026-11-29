@@ -1,8 +1,12 @@
 # Upstream submission for the sqlite provider
 
-This directory holds everything needed to send the sqlite provider to
-`cachix/secretspec` as one pull request. Nothing here has been sent; the
-operator sends it.
+The SQLite provider (target 0.22+) was submitted on October 10, 2026 in
+[cachix/secretspec#487](https://github.com/cachix/secretspec/pull/487).
+As of November 28, 2026, the PR is open and ready for review. Its head is
+`djbclark:sqlite-provider` at `02aec7fe`, targeting `cachix/secretspec:main`.
+
+This directory preserves the original two-patch series. The PR branch
+also includes subsequent fixes and read-only history verification.
 
 ## Contents
 
@@ -20,35 +24,18 @@ The series applies on `cachix/secretspec` `main` at `3d1c9ae`
 `Cargo.toml` version 0.21.1). It targets the 0.22 release and every
 user-visible mention is labeled `0.22+`.
 
-## How to send it
+## Reproduce the original patch series
 
-The same two commits are already on this fork as branch `sqlite-provider`
-(tip `50d3e2b`, base `3d1c9ae`), so the shortest path is:
-
-```bash
-gh pr create --repo cachix/secretspec --head djbclark:sqlite-provider \
-  --title "$(sed -n '/^## Title/{n;n;p;}' ~/src/secretspec-sqlite/upstream/PR.md)" \
-  --body-file <(sed -n '/^## Body/,$p' ~/src/secretspec-sqlite/upstream/PR.md | tail -n +2)
-```
-
-To rebuild the branch from the patches instead (for example after upstream
-`main` moves):
+The archived series ends at `50d3e2b`. To apply it locally from the root of
+this fork, use a separate worktree.
 
 ```bash
-git clone https://github.com/cachix/secretspec.git
-cd secretspec
-git checkout -b sqlite-provider 3d1c9ae      # or current main; rebase if it moved
-git am ~/src/secretspec-sqlite/upstream/000*.patch
+patch_dir="$PWD/upstream"
+git worktree add -b sqlite-patch-series ../sqlite-patch-series 3d1c9ae
+cd ../sqlite-patch-series
+git am "$patch_dir"/000*.patch
 cargo test --package secretspec -- provider::sqlite provider::disabled
-git push <your fork> sqlite-provider
-gh pr create --repo cachix/secretspec --title "$(sed -n '/^## Title/{n;n;p;}' ~/src/secretspec-sqlite/upstream/PR.md)" --body-file <(sed -n '/^## Body/,$p' ~/src/secretspec-sqlite/upstream/PR.md | tail -n +2)
 ```
-
-If `main` has moved and `git am` reports a conflict, the only files that
-touch shared upstream lines are the listing edits (`catalog.rs`,
-`disabled.rs`, `mod.rs`, `tests.rs`, `Cargo.toml`, `test.yml`, `CHANGELOG.md`
-and the docs listings). `sqlite.rs` and `sqlite.mdx` are new files and never
-conflict.
 
 ## How the series was produced
 
